@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эксклюзивное приглашение 🎮</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@400;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            overflow-y: auto;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* Анимированные звезды на фоне */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Экран загрузки */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeOut 1s ease-out 2s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+
+        .loading-text {
+            color: #d4af37;
+            font-size: 2.2em;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+            text-align: center;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading-bar {
+            width: 350px;
+            height: 8px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #d4af37;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37, #f4e7c3, #d4af37);
+            background-size: 200% 100%;
+            width: 0;
+            animation: loadProgress 2s ease-out forwards, shimmer 2s infinite;
+        }
+
+        @keyframes loadProgress {
+            to { width: 100%; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Игровой экран */
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 90%;
+            max-width: 650px;
+            z-index: 10;
+        }
+
+        .game-container {
+            background: linear-gradient(135deg, rgba(15, 12, 41, 0.95) 0%, rgba(48, 43, 99, 0.95) 100%);
+            border: 3px solid #d4af37;
+            border-radius: 30px;
+            padding: 45px;
+            text-align: center;
+            box-shadow: 0 25px 70px rgba(212, 175, 55, 0.4);
+            animation: bounceIn 0.8s ease-out;
+            margin: 20px 0;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .gold-stripe-top {
+            height: 6px;
+            background: linear-gradient(90deg, #d4af37, #f4e7c3, #d4af37);
+            margin-bottom: 30px;
+            border-radius: 3px;
+        }
+
+        .game-title {
+            font-size: 2.8em;
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+        }
+
+        .game-subtitle {
+            font-size: 1.1em;
+            color: #f4e7c3;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        .game-instructions {
+            font-size: 1.4em;
+            color: #f4e7c3;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .game-instructions strong {
+            color: #d4af37;
+            font-size: 1.1em;
+        }
+
+        /* Canvas для игры */
+        .game-canvas {
+            border: 3px solid #d4af37;
+            border-radius: 20px;
+            background: linear-gradient(to bottom, #1a1642, #2d2657);
+            cursor: pointer;
+            margin: 25px 0;
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .game-score {
+            font-size: 1.7em;
+            color: #d4af37;
+            font-weight: bold;
+            margin: 20px 0;
+            letter-spacing: 2px;
+        }
+
+        /* Экран приглашения */
+        .invitation-screen {
+            display: none;
+            width: 90%;
+            max-width: 800px;
+            z-index: 10;
+        }
+
+        .invitation-card {
+            background: linear-gradient(135deg, rgba(15, 12, 41, 0.98) 0%, rgba(48, 43, 99, 0.98) 100%);
+            border: 3px solid #d4af37;
+            border-radius: 30px;
+            padding: 50px 45px;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(212, 175, 55, 0.5);
+            animation: revealCard 1s ease-out;
+            margin: 20px 0;
+        }
+
+        @keyframes revealCard {
+            from {
+                opacity: 0;
+                transform: rotateY(-90deg);
+            }
+            to {
+                opacity: 1;
+                transform: rotateY(0);
+            }
+        }
+
+        .invitation-header {
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 25px;
+            margin-bottom: 35px;
+        }
+
+        .congrats {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .invitation-title {
+            font-size: 2.8em;
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .invitation-subtitle {
+            font-size: 1em;
+            color: #f4e7c3;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+
+        .invitation-content {
+            font-size: 2em;
+            color: #f4e7c3;
+            margin: 35px 0;
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .invitation-content .highlight {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        /* Детали события - как в официальном варианте */
+        .event-details {
+            background: rgba(212, 175, 55, 0.08);
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            border-radius: 20px;
+            padding: 35px;
+            margin: 35px 0;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px dashed rgba(212, 175, 55, 0.3);
+            font-size: 1.25em;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 1em;
+            letter-spacing: 1px;
+        }
+
+        .detail-value {
+            color: #f4e7c3;
+            text-align: right;
+            font-size: 1em;
+        }
+
+        /* Таймер */
+        .timer-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .timer-title {
+            font-size: 1.5em;
+            color: #d4af37;
+            margin-bottom: 25px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .timer-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .timer-box {
+            background: rgba(212, 175, 55, 0.15);
+            border: 2px solid #d4af37;
+            color: white;
+            padding: 20px 25px;
+            border-radius: 15px;
+            min-width: 90px;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .timer-value {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: #d4af37;
+            display: block;
+        }
+
+        .timer-label {
+            font-size: 0.95em;
+            display: block;
+            margin-top: 8px;
+            color: #f4e7c3;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Билет информация */
+        .ticket-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 30px 0;
+            padding: 25px;
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: 15px;
+        }
+
+        .ticket-icon {
+            font-size: 4em;
+        }
+
+        .ticket-number {
+            text-align: left;
+        }
+
+        .ticket-number-label {
+            color: #d4af37;
+            font-size: 1em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .ticket-number-value {
+            color: #f4e7c3;
+            font-size: 2em;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-top: 5px;
+        }
+
+        /* Финальное сообщение */
+        .final-message {
+            font-size: 1.5em;
+            color: #f4e7c3;
+            margin: 35px 0;
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Кнопка принятия */
+        .accept-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #f4e7c3 50%, #d4af37 100%);
+            background-size: 200% 100%;
+            color: #0f0c29;
+            border: none;
+            padding: 22px 70px;
+            font-size: 1.6em;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.5);
+            transition: all 0.4s ease;
+            animation: buttonShine 3s infinite;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        @keyframes buttonShine {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .accept-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(212, 175, 55, 0.7);
+        }
+
+        .accept-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Нижний колонтитул */
+        .invitation-footer {
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px solid rgba(212, 175, 55, 0.3);
+            color: #f4e7c3;
+            font-size: 1em;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        /* Конфетти */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            animation: confetti-drop 3s ease-out forwards;
+        }
+
+        @keyframes confetti-drop {
+            to {
+                opacity: 1;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+
+        /* Контроль музыки */
+        .music-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(212, 175, 55, 0.2);
+            border: 2px solid #d4af37;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.6em;
+            box-shadow: 0 5px 25px rgba(212, 175, 55, 0.4);
+            transition: all 0.3s ease;
+            z-index: 100;
+            color: #d4af37;
+            animation: musicPulse 2s infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .music-btn:hover {
+            transform: scale(1.15);
+            background: rgba(212, 175, 55, 0.3);
+            box-shadow: 0 8px 30px rgba(212, 175, 55, 0.6);
+        }
+
+        .music-btn.playing {
+            animation: musicPulse 0.5s infinite, rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Сообщение успеха */
+        .success-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+            border: 3px solid #d4af37;
+            padding: 60px;
+            border-radius: 30px;
+            box-shadow: 0 25px 70px rgba(212, 175, 55, 0.6);
+            z-index: 2000;
+            text-align: center;
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .success-message h2 {
+            font-size: 3.5em;
+            color: #d4af37;
+            margin-bottom: 25px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .success-message p {
+            font-size: 1.6em;
+            color: #f4e7c3;
+            line-height: 1.6;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .loading-text {
+                font-size: 1.6em;
+            }
+
+            .game-title {
+                font-size: 2em;
+            }
+
+            .game-instructions {
+                font-size: 1.2em;
+            }
+
+            .invitation-title {
+                font-size: 2em;
+            }
+
+            .invitation-content {
+                font-size: 1.5em;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 8px;
+                font-size: 1.1em;
+            }
+
+            .detail-value {
+                text-align: left;
+            }
+
+            .ticket-info {
+                flex-direction: column;
+            }
+
+            .ticket-number {
+                text-align: center;
+            }
+
+            .timer-box {
+                min-width: 75px;
+                padding: 15px 20px;
+            }
+
+            .timer-value {
+                font-size: 2.2em;
+            }
+
+            .accept-btn {
+                padding: 20px 50px;
+                font-size: 1.3em;
+            }
+
+            .success-message {
+                padding: 45px 35px;
+            }
+
+            .success-message h2 {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Звезды -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Экран загрузки -->
+    <div class="loading-screen">
+        <div class="loading-text">ЗАГРУЗКА ЭКСКЛЮЗИВНОГО ПРИГЛАШЕНИЯ...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <!-- Игровой экран -->
+    <div class="game-screen" id="gameScreen">
+        <div class="game-container">
+            <div class="gold-stripe-top"></div>
+            <div class="game-title">ИСПЫТАНИЕ</div>
+            <div class="game-subtitle">━━━━━━━━</div>
+            <p class="game-instructions">
+                Докажи свою ловкость!<br>
+                Поймай падающие снежинки,<br>
+                чтобы разблокировать приглашение.<br>
+                <strong>Цель: 15 снежинок</strong>
+            </p>
+            <canvas id="gameCanvas" class="game-canvas" width="550" height="420"></canvas>
+            <div class="game-score">ПОЙМАНО: <span id="score">0</span> / 15</div>
+        </div>
+    </div>
+
+    <!-- Экран приглашения -->
+    <div class="invitation-screen" id="invitationScreen">
+        <div class="invitation-card">
+            <div class="invitation-header">
+                <div class="congrats">🎉</div>
+                <div class="invitation-title">Приглашение</div>
+                <div class="invitation-subtitle">━━━━━━━━━━━━━━</div>
+            </div>
+
+            <p class="invitation-content">
+                Вы успешно разблокировали<br>
+                <span class="highlight">эксклюзивное приглашение</span><br>
+                на особенное событие
+            </p>
+
+            <div class="event-details">
+                <div class="detail-row">
+                    <span class="detail-label">Дата события</span>
+                    <span class="detail-value">Пятница, 19 декабря 2025</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Время встречи</span>
+                    <span class="detail-value">16:00 (Вас заберут)</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Начало программы</span>
+                    <span class="detail-value">17:00</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Локация</span>
+                    <span class="detail-value">Секретное место</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Дресс-код</span>
+                    <span class="detail-value">Элегантный casual</span>
+                </div>
+            </div>
+
+            <div class="timer-section">
+                <div class="timer-title">До события осталось</div>
+                <div class="timer-display" id="timer">
+                    <div class="timer-box">
+                        <span class="timer-value" id="days">00</span>
+                        <span class="timer-label">дней</span>
+                    </div>
+                    <div class="timer-box">
+                        <span class="timer-value" id="hours">00</span>
+                        <span class="timer-label">часов</span>
+                    </div>
+                    <div class="timer-box">
+                        <span class="timer-value" id="minutes">00</span>
+                        <span class="timer-label">минут</span>
+                    </div>
+                    <div class="timer-box">
+                        <span class="timer-value" id="seconds">00</span>
+                        <span class="timer-label">секунд</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticket-info">
+                <div class="ticket-icon">🎫</div>
+                <div class="ticket-number">
+                    <div class="ticket-number-label">Билет №</div>
+                    <div class="ticket-number-value">19122025</div>
+                </div>
+            </div>
+
+            <p class="final-message">
+                Приготовьтесь к незабываемому вечеру!
+            </p>
+
+            <button class="accept-btn" onclick="acceptInvite()">
+                Подтвердить
+            </button>
+
+            <div class="invitation-footer">
+                Это персональное приглашение действительно только для Вас
+            </div>
+        </div>
+    </div>
+
+    <!-- Контроль музыки -->
+    <button class="music-btn" onclick="toggleMusic()" id="musicControl">♪</button>
+
+    <!-- Аудио с настоящей музыкой -->
+    <audio id="bgMusic" loop>
+        <!-- Использую звук из Web Audio API -->
+    </audio>
+
+    <!-- Сообщение успеха -->
+    <div class="success-message" id="successMessage">
+        <h2>✓ ПОДТВЕРЖДЕНО</h2>
+        <p>Ваше присутствие успешно зарегистрировано!<br>До встречи на событии! 💫</p>
+    </div>
+
+    <script>
+        // Создание звезд на фоне
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Web Audio API для музыки
+        let audioContext;
+        let musicPlaying = false;
+        let currentMusicOscillator = null;
+        let currentMusicGain = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playMusic() {
+            initAudio();
+
+            // Создаем новогоднюю романтическую мелодию
+            const oscillators = [];
+            const gains = [];
+
+            // Мелодия "Jingle Bells" в романтичной аранжировке
+            const melody = [
+                { note: 659.25, duration: 400 },  // E
+                { note: 659.25, duration: 400 },  // E
+                { note: 659.25, duration: 800 },  // E
+                { note: 659.25, duration: 400 },  // E
+                { note: 659.25, duration: 400 },  // E
+                { note: 659.25, duration: 800 },  // E
+                { note: 659.25, duration: 400 },  // E
+                { note: 783.99, duration: 400 },  // G
+                { note: 523.25, duration: 600 },  // C
+                { note: 587.33, duration: 200 },  // D
+                { note: 659.25, duration: 1200 }, // E
+                { note: 698.46, duration: 400 },  // F
+                { note: 698.46, duration: 400 },  // F
+                { note: 698.46, duration: 600 },  // F
+                { note: 698.46, duration: 200 },  // F
+                { note: 698.46, duration: 400 },  // F
+                { note: 659.25, duration: 400 },  // E
+                { note: 659.25, duration: 400 },  // E
+                { note: 659.25, duration: 200 },  // E
+                { note: 659.25, duration: 200 },  // E
+                { note: 587.33, duration: 400 },  // D
+                { note: 587.33, duration: 400 },  // D
+                { note: 659.25, duration: 400 },  // E
+                { note: 587.33, duration: 800 },  // D
+                { note: 783.99, duration: 800 },  // G
+            ];
+
+            let melodyIndex = 0;
+            let currentOscillator = null;
+            let currentGain = null;
+
+            function playNote() {
+                if (!musicPlaying) return;
+
+                // Останавливаем предыдущую ноту
+                if (currentOscillator) {
+                    currentGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+                    setTimeout(() => {
+                        try { currentOscillator.stop(); } catch(e) {}
+                    }, 50);
+                }
+
+                // Играем текущую ноту
+                const note = melody[melodyIndex];
+                currentOscillator = audioContext.createOscillator();
+                currentGain = audioContext.createGain();
+
+                currentOscillator.connect(currentGain);
+                currentGain.connect(audioContext.destination);
+
+                currentOscillator.type = 'sine';
+                currentOscillator.frequency.setValueAtTime(note.note, audioContext.currentTime);
+                currentGain.gain.setValueAtTime(0.08, audioContext.currentTime);
+
+                currentOscillator.start();
+
+                // Следующая нота
+                melodyIndex = (melodyIndex + 1) % melody.length;
+                setTimeout(playNote, note.duration);
+            }
+
+            musicPlaying = true;
+            playNote();
+        }
+
+        function stopMusic() {
+            musicPlaying = false;
+            // Музыка остановится автоматически при следующей итерации
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('musicControl');
+
+            if (musicPlaying) {
+                stopMusic();
+                btn.textContent = '♪';
+                btn.classList.remove('playing');
+            } else {
+                playMusic();
+                btn.textContent = '♫';
+                btn.classList.add('playing');
+            }
+        }
+
+        // Игровые переменные
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let score = 0;
+        let snowflakes = [];
+        let gameActive = false;
+
+        // Снежинка
+        class Snowflake {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+                this.speed = Math.random() * 2.5 + 1.5;
+                this.size = Math.random() * 25 + 20;
+                this.clicked = false;
+            }
+
+            update() {
+                this.y += this.speed;
+                if (this.y > canvas.height) {
+                    return false;
+                }
+                return true;
+            }
+
+            draw() {
+                if (!this.clicked) {
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText('❄️', this.x, this.y);
+                }
+            }
+
+            isClicked(mouseX, mouseY) {
+                const distance = Math.sqrt((mouseX - this.x) ** 2 + (mouseY - this.y) ** 2);
+                return distance < this.size;
+            }
+        }
+
+        // Игровой цикл
+        function gameLoop() {
+            if (!gameActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Добавление новых снежинок
+            if (Math.random() < 0.06) {
+                snowflakes.push(new Snowflake());
+            }
+
+            // Обновление и рисование снежинок
+            snowflakes = snowflakes.filter(sf => {
+                const alive = sf.update();
+                sf.draw();
+                return alive;
+            });
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Клик по canvas
+        canvas.addEventListener('click', (e) => {
+            if (!gameActive) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            snowflakes.forEach(sf => {
+                if (!sf.clicked && sf.isClicked(mouseX, mouseY)) {
+                    sf.clicked = true;
+                    score++;
+                    document.getElementById('score').textContent = score;
+
+                    // Эффект конфетти при клике
+                    createMiniConfetti(e.clientX, e.clientY);
+
+                    if (score >= 15) {
+                        gameActive = false;
+                        showInvitation();
+                    }
+                }
+            });
+        });
+
+        // Мини конфетти
+        function createMiniConfetti(x, y) {
+            for (let i = 0; i < 12; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-piece';
+                confetti.style.left = x + 'px';
+                confetti.style.top = y + 'px';
+                confetti.style.background = ['#d4af37', '#f4e7c3', '#4facfe', '#00f2fe'][Math.floor(Math.random() * 4)];
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // Показать приглашение
+        function showInvitation() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('invitationScreen').style.display = 'block';
+
+            // Большое конфетти
+            for (let i = 0; i < 200; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-piece';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.width = (Math.random() * 18 + 6) + 'px';
+                    confetti.style.height = (Math.random() * 18 + 6) + 'px';
+                    confetti.style.background = ['#d4af37', '#f4e7c3', '#4facfe', '#00f2fe', '#ffd89b'][Math.floor(Math.random() * 5)];
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 15);
+            }
+
+            // Запуск таймера
+            updateTimer();
+            setInterval(updateTimer, 1000);
+
+            // Автоматически включить музыку
+            if (!musicPlaying) {
+                setTimeout(() => toggleMusic(), 500);
+            }
+        }
+
+        // Таймер обратного отсчета
+        function updateTimer() {
+            const targetDate = new Date('2025-12-19T16:00:00').getTime();
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                document.getElementById('timer').innerHTML = '<p style="font-size: 2em; color: #d4af37;">СОБЫТИЕ НАЧАЛОСЬ!</p>';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // Принятие приглашения
+        function acceptInvite() {
+            // Супер конфетти
+            for (let i = 0; i < 250; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-piece';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.width = (Math.random() * 22 + 6) + 'px';
+                    confetti.style.height = (Math.random() * 22 + 6) + 'px';
+                    confetti.style.background = ['#d4af37', '#f4e7c3', '#4facfe', '#00f2fe', '#ffd89b', '#a8e6cf'][Math.floor(Math.random() * 6)];
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 12);
+            }
+
+            localStorage.setItem('playful_improved_accepted', 'true');
+
+            document.getElementById('successMessage').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 4000);
+
+            const btn = document.querySelector('.accept-btn');
+            btn.textContent = '✓ ПОДТВЕРЖДЕНО';
+            btn.style.background = 'linear-gradient(135deg, #a8e6cf 0%, #56ab2f 100%)';
+        }
+
+        // Инициализация
+        window.onload = function() {
+            createStars();
+
+            setTimeout(() => {
+                document.getElementById('gameScreen').style.display = 'flex';
+                gameActive = true;
+                gameLoop();
+            }, 2500);
+
+            if (localStorage.getItem('playful_improved_accepted') === 'true') {
+                const btn = document.querySelector('.accept-btn');
+                if (btn) {
+                    btn.textContent = '✓ ПОДТВЕРЖДЕНО';
+                    btn.style.background = 'linear-gradient(135deg, #a8e6cf 0%, #56ab2f 100%)';
+                }
+            }
+        };
+    </script>
+</body>
+</html>

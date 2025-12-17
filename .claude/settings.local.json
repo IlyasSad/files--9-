@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls:*)",
+      "Bash(start \"\" \"c:\\Users\\bkmzc\\OneDrive\\Рабочий стол\\files (9)\\invitation_final.html\")"
+    ]
+  }
+}
